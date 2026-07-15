@@ -5,138 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Rally Board — Pickleball Tournaments USA</title>
 <style>
-  :root {
-    --court: #0E7C7B;
-    --court-deep: #0A5453;
-    --kitchen: #17A398;
-    --ball: #D6F740;
-    --line: #F4FBF7;
-    --ink: #0D2B2A;
-    --paper: #F4FBF7;
-    --card: #FFFFFF;
-    --muted: #5C7A76;
-    --danger: #C24141;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--paper);
-    color: var(--ink);
-    min-height: 100vh;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  header {
-    background:
-      linear-gradient(90deg, transparent calc(50% - 1.5px), rgba(244,251,247,.35) calc(50% - 1.5px), rgba(244,251,247,.35) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
-      linear-gradient(180deg, var(--court-deep), var(--court));
-    color: var(--line);
-    padding: calc(env(safe-area-inset-top, 0px) + 26px) 20px 20px;
-    border-bottom: 4px solid var(--ball);
-  }
-  .header-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .brand h1 { font-size: 26px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; }
-  .brand h1 .dot { color: var(--ball); }
-  .brand p { font-size: 13px; opacity: .85; margin-top: 2px; letter-spacing: .4px; }
-  .live-pill {
-    display: flex; align-items: center; gap: 8px;
-    background: rgba(0,0,0,.22);
-    padding: 8px 14px; border-radius: 999px;
-    font-size: 12px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700;
-  }
-  .live-pill .b { width: 10px; height: 10px; border-radius: 50%; background: var(--ball); box-shadow: 0 0 0 0 rgba(214,247,64,.6); animation: pulse 2s infinite; }
-  .live-pill.offline .b { background: var(--danger); animation: none; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(214,247,64,.55);} 70% { box-shadow: 0 0 0 9px rgba(214,247,64,0);} 100% { box-shadow: 0 0 0 0 rgba(214,247,64,0);} }
-  @media (prefers-reduced-motion: reduce) { .live-pill .b { animation: none; } }
-
-  main { max-width: 860px; margin: 0 auto; padding: 18px 16px calc(env(safe-area-inset-bottom, 0px) + 60px); }
-
-  .tabs { display: flex; gap: 8px; margin: 6px 0 18px; }
-  .tab {
-    flex: 1; padding: 11px 8px; border: 2px solid var(--court);
-    background: transparent; color: var(--court-deep);
-    border-radius: 999px; font-weight: 800; font-size: 13px;
-    letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer;
-    transition: background .15s, color .15s;
-  }
-  .tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ball); outline-offset: 2px; }
-  .tab.active { background: var(--court); color: var(--line); }
-
-  .card {
-    background: var(--card); border-radius: var(--radius);
-    padding: 18px; margin-bottom: 14px;
-    box-shadow: 0 1px 3px rgba(13,43,42,.08), 0 4px 14px rgba(13,43,42,.05);
-  }
-  .card h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--court-deep); margin-bottom: 12px; }
-
-  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin: 10px 0 4px; }
-  input, select {
-    width: 100%; padding: 11px 12px; font-size: 16px;
-    border: 1.5px solid #CBDDD8; border-radius: 10px; background: #FBFEFC; color: var(--ink);
-  }
-  .row { display: flex; gap: 10px; }
-  .row > div { flex: 1; }
-
-  .btn {
-    width: 100%; margin-top: 14px; padding: 13px;
-    background: var(--court); color: var(--line);
-    border: none; border-radius: 10px;
-    font-size: 14px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
-    cursor: pointer; transition: background .15s;
-  }
-  .btn:hover { background: var(--court-deep); }
-  .btn:disabled { opacity: .5; cursor: not-allowed; }
-
-  .team-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px; border-bottom: 1px solid #E3EFEA; }
-  .team-item:last-child { border-bottom: none; }
-  .team-name { font-weight: 800; font-size: 15px; }
-  .team-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  .state-tag { background: var(--kitchen); color: white; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 6px; letter-spacing: 1px; }
-
-  .score-grid { display: flex; align-items: stretch; gap: 10px; margin-top: 12px; }
-  .score-side { flex: 1; background: var(--paper); border-radius: 12px; padding: 12px; text-align: center; border: 1.5px solid #DBEAE4; min-width: 0; }
-  .score-side select { text-align: center; font-weight: 700; }
-  .score-side input.score {
-    margin-top: 10px; font-size: 44px; font-weight: 900; text-align: center;
-    font-variant-numeric: tabular-nums; border: none; background: transparent;
-    color: var(--court-deep); width: 100%; padding: 0;
-  }
-  .vs { align-self: center; font-size: 13px; font-weight: 900; color: var(--muted); letter-spacing: 2px; padding: 0 2px; }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
-
-  .match-item { padding: 12px 4px; border-bottom: 1px solid #E3EFEA; }
-  .match-item:last-child { border-bottom: none; }
-  .match-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .match-team { font-weight: 700; font-size: 14.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .match-team.winner { color: var(--court-deep); }
-  .match-team.winner::after { content: " ●"; color: var(--ball); }
-  .match-score { font-variant-numeric: tabular-nums; font-weight: 900; font-size: 17px; white-space: nowrap; }
-  .match-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
-
-  table { width: 100%; border-collapse: collapse; }
-  th { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); text-align: left; padding: 8px 6px; border-bottom: 2px solid var(--court); }
-  td { padding: 11px 6px; border-bottom: 1px solid #E3EFEA; font-size: 14px; }
-  td.num, th.num { text-align: center; font-variant-numeric: tabular-nums; }
-  .rank { font-weight: 900; color: var(--court-deep); }
-  tr.leader td { background: rgba(214,247,64,.18); }
-
-  .empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 14px; }
-  .empty strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 15px; }
-
-  .toast {
-    position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); left: 50%; transform: translateX(-50%) translateY(80px);
-    background: var(--ink); color: var(--line); padding: 12px 20px; border-radius: 10px;
-    font-size: 14px; font-weight: 600; opacity: 0; transition: all .25s; z-index: 50; max-width: 90vw;
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-  .toast.err { background: var(--danger); }
-
-  .loading { text-align: center; padding: 50px 20px; color: var(--muted); font-weight: 600; letter-spacing: 1px; }
-  .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
-  .hidden { display: none; }
-  .setup-warn { background: #FFF6E5; border: 1.5px solid #E8C878; border-radius: 10px; padding: 14px; font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
-  .setup-warn code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  :root { --court:#0E7C7B; --court-deep:#0A5453; --kitchen:#17A398; --ball:#D6F740; --line:#F4FBF7; --ink:#0D2B2A; --paper:#F4FBF7; --card:#FFF; --muted:#5C7A76; --danger:#C24141; --radius:14px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--paper); color:var(--ink); min-height:100vh; -webkit-tap-highlight-color:transparent; }
+  header { background:linear-gradient(90deg,transparent calc(50% - 1.5px),rgba(244,251,247,.35) calc(50% - 1.5px),rgba(244,251,247,.35) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(180deg,var(--court-deep),var(--court)); color:var(--line); padding:calc(env(safe-area-inset-top,0px) + 26px) 20px 20px; border-bottom:4px solid var(--ball); }
+  .header-inner { max-width:860px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .brand h1 { font-size:26px; font-weight:800; letter-spacing:2.5px; text-transform:uppercase; }
+  .brand h1 .dot { color:var(--ball); }
+  .brand p { font-size:13px; opacity:.85; margin-top:2px; letter-spacing:.4px; }
+  .live-pill { display:flex; align-items:center; gap:8px; background:rgba(0,0,0,.22); padding:8px 14px; border-radius:999px; font-size:12px; letter-spacing:1px; text-transform:uppercase; font-weight:700; }
+  .live-pill .b { width:10px; height:10px; border-radius:50%; background:var(--ball); box-shadow:0 0 0 0 rgba(214,247,64,.6); animation:pulse 2s infinite; }
+  .live-pill.offline .b { background:var(--danger); animation:none; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(214,247,64,.55);} 70%{box-shadow:0 0 0 9px rgba(214,247,64,0);} 100%{box-shadow:0 0 0 0 rgba(214,247,64,0);} }
+  @media (prefers-reduced-motion:reduce){ .live-pill .b{animation:none;} }
+  main { max-width:860px; margin:0 auto; padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 60px); }
+  .tabs { display:flex; gap:8px; margin:6px 0 18px; }
+  .tab { flex:1; padding:11px 8px; border:2px solid var(--court); background:transparent; color:var(--court-deep); border-radius:999px; font-weight:800; font-size:13px; letter-spacing:1.2px; text-transform:uppercase; cursor:pointer; transition:background .15s,color .15s; }
+  .tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid var(--ball); outline-offset:2px; }
+  .tab.active { background:var(--court); color:var(--line); }
+  .card { background:var(--card); border-radius:var(--radius); padding:18px; margin-bottom:14px; box-shadow:0 1px 3px rgba(13,43,42,.08),0 4px 14px rgba(13,43,42,.05); }
+  .card h2 { font-size:15px; text-transform:uppercase; letter-spacing:1.5px; color:var(--court-deep); margin-bottom:12px; }
+  label { display:block; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin:10px 0 4px; }
+  input,select { width:100%; padding:11px 12px; font-size:16px; border:1.5px solid #CBDDD8; border-radius:10px; background:#FBFEFC; color:var(--ink); }
+  .row { display:flex; gap:10px; }
+  .row > div { flex:1; min-width:0; }
+  .btn { width:100%; margin-top:14px; padding:13px; background:var(--court); color:var(--line); border:none; border-radius:10px; font-size:14px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; cursor:pointer; transition:background .15s; }
+  .btn:hover { background:var(--court-deep); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .team-item { display:flex; align-items:center; justify-content:space-between; padding:12px 4px; border-bottom:1px solid #E3EFEA; }
+  .team-item:last-child { border-bottom:none; }
+  .team-name { font-weight:800; font-size:15px; }
+  .team-sub { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .state-tag { background:var(--kitchen); color:#fff; font-size:11px; font-weight:800; padding:4px 9px; border-radius:6px; letter-spacing:1px; }
+  .day-header { font-size:13px; font-weight:900; letter-spacing:1.5px; text-transform:uppercase; color:var(--court-deep); margin:18px 4px 8px; padding-bottom:6px; border-bottom:2px solid var(--ball); }
+  .day-header:first-child { margin-top:4px; }
+  .m-card { background:var(--paper); border:1.5px solid #DBEAE4; border-radius:12px; padding:12px; margin-bottom:10px; }
+  .m-teams { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .m-team { font-weight:800; font-size:15px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .m-team.right { text-align:right; }
+  .m-team.winner { color:var(--court-deep); }
+  .m-team.winner::after { content:" ●"; color:var(--ball); }
+  .m-final { font-variant-numeric:tabular-nums; font-weight:900; font-size:22px; white-space:nowrap; color:var(--court-deep); }
+  .m-time { font-size:11.5px; color:var(--muted); margin-top:6px; letter-spacing:.5px; }
+  .m-entry { display:flex; align-items:center; gap:8px; margin-top:10px; }
+  .m-entry input { width:70px; font-size:22px; font-weight:900; text-align:center; font-variant-numeric:tabular-nums; padding:8px 4px; }
+  .m-entry .dash { font-weight:900; color:var(--muted); }
+  .m-entry button { flex:1; padding:10px; background:var(--court); color:var(--line); border:none; border-radius:8px; font-weight:800; font-size:12px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+  .m-entry button:disabled { opacity:.5; }
+  table { width:100%; border-collapse:collapse; }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); text-align:left; padding:8px 6px; border-bottom:2px solid var(--court); }
+  td { padding:11px 6px; border-bottom:1px solid #E3EFEA; font-size:14px; }
+  td.num,th.num { text-align:center; font-variant-numeric:tabular-nums; }
+  .rank { font-weight:900; color:var(--court-deep); }
+  tr.leader td { background:rgba(214,247,64,.18); }
+  .empty { text-align:center; color:var(--muted); padding:26px 10px; font-size:14px; }
+  .empty strong { display:block; color:var(--ink); margin-bottom:4px; font-size:15px; }
+  .toast { position:fixed; bottom:calc(env(safe-area-inset-bottom,0px) + 22px); left:50%; transform:translateX(-50%) translateY(80px); background:var(--ink); color:var(--line); padding:12px 20px; border-radius:10px; font-size:14px; font-weight:600; opacity:0; transition:all .25s; z-index:50; max-width:90vw; }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+  .toast.err { background:var(--danger); }
+  .loading { text-align:center; padding:50px 20px; color:var(--muted); font-weight:600; letter-spacing:1px; }
+  .hidden { display:none; }
+  .setup-warn { background:#FFF6E5; border:1.5px solid #E8C878; border-radius:10px; padding:14px; font-size:13.5px; line-height:1.5; margin-bottom:14px; }
 </style>
 </head>
 <body>
@@ -152,16 +81,13 @@
 </header>
 
 <main>
-  <div id="setup-warn" class="setup-warn hidden">
-    <strong>Firebase not configured.</strong> Open <code>www/index.html</code>, find <code>FIREBASE_CONFIG</code>, and paste your config from the Firebase console (see PUBLISH-GUIDE.md, Step 1). The app runs in local demo mode until then.
-  </div>
-
+  <div id="setup-warn" class="setup-warn hidden"><strong>Firebase not configured.</strong> Paste your config into FIREBASE_CONFIG in index.html.</div>
   <div id="loading" class="loading">Connecting to the board…</div>
 
   <div id="app" class="hidden">
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="teams" role="tab">Teams</button>
-      <button class="tab" data-tab="scores" role="tab">Scores</button>
+      <button class="tab" data-tab="matches" role="tab">Matches</button>
       <button class="tab" data-tab="standings" role="tab">Standings</button>
     </div>
 
@@ -182,33 +108,40 @@
         </div>
         <button class="btn" id="add-team">Add team</button>
       </div>
-
       <div class="card">
         <h2>Registered teams (<span id="team-count">0</span>)</h2>
         <div id="team-list"></div>
       </div>
     </section>
 
-    <section id="tab-scores" class="hidden">
+    <section id="tab-matches" class="hidden">
       <div class="card">
-        <h2>Enter a match score</h2>
-        <div class="score-grid">
-          <div class="score-side">
+        <h2>Schedule a match</h2>
+        <div class="row">
+          <div>
+            <label for="m-a">Team A</label>
             <select id="m-a"></select>
-            <input class="score" id="s-a" type="number" min="0" max="99" inputmode="numeric" placeholder="0" aria-label="Team A score">
           </div>
-          <div class="vs">VS</div>
-          <div class="score-side">
+          <div>
+            <label for="m-b">Team B</label>
             <select id="m-b"></select>
-            <input class="score" id="s-b" type="number" min="0" max="99" inputmode="numeric" placeholder="0" aria-label="Team B score">
           </div>
         </div>
-        <p class="hint">Games to 11, win by 2 — but any score you enter is saved as-is.</p>
-        <button class="btn" id="add-match">Save score</button>
+        <div class="row">
+          <div>
+            <label for="m-date">Date</label>
+            <input id="m-date" type="date">
+          </div>
+          <div>
+            <label for="m-time">Time (optional)</label>
+            <input id="m-time" type="time">
+          </div>
+        </div>
+        <button class="btn" id="add-match">Add to schedule</button>
       </div>
 
       <div class="card">
-        <h2>Recent matches</h2>
+        <h2>Match schedule</h2>
         <div id="match-list"></div>
       </div>
     </section>
@@ -225,10 +158,6 @@
 <div class="toast" id="toast"></div>
 
 <script type="module">
-  // ============================================================
-  // STEP 1 (PUBLISH-GUIDE.md): paste your Firebase config here.
-  // Firebase console → Project settings → Your apps → Web app
-  // ============================================================
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCCeaHp4Ohk8Qkbi1suYW2ZdptNdqgt4-0",
     authDomain: "rallyboard-13b77.firebaseapp.com",
@@ -237,12 +166,10 @@
     messagingSenderId: "718920835819",
     appId: "1:718920835819:web:6ded33735fcd0fa43014ae"
   };
-  // ============================================================
 
   const configured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE_");
-
   let teams = [], matches = [];
-  let addTeamFn, addMatchFn;
+  let addTeamFn, addMatchFn, setScoreFn;
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -256,20 +183,31 @@
     t._h = setTimeout(() => t.className = 'toast', 2600);
   }
 
-  /* ---------- Rendering ---------- */
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+  function dayLabel(dateStr) {
+    if (!dateStr) return 'Unscheduled';
+    const today = todayStr();
+    const t = new Date(today + 'T12:00:00'), d = new Date(dateStr + 'T12:00:00');
+    const diff = Math.round((d - t) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Tomorrow';
+    if (diff === -1) return 'Yesterday';
+    return d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  }
+  function fmtTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':').map(Number);
+    const ap = h >= 12 ? 'PM' : 'AM';
+    return ((h % 12) || 12) + ':' + String(m).padStart(2,'0') + ' ' + ap;
+  }
+
   function renderTeams() {
     $('team-count').textContent = teams.length;
     const el = $('team-list');
-    if (!teams.length) {
-      el.innerHTML = '<div class="empty"><strong>No teams yet</strong>Add the first team above to open the tournament.</div>';
-      return;
-    }
+    if (!teams.length) { el.innerHTML = '<div class="empty"><strong>No teams yet</strong>Add the first team above to open the tournament.</div>'; return; }
     el.innerHTML = teams.map(t => `
       <div class="team-item">
-        <div>
-          <div class="team-name">${esc(t.name)}</div>
-          <div class="team-sub">${esc(t.players || 'Players TBD')}</div>
-        </div>
+        <div><div class="team-name">${esc(t.name)}</div><div class="team-sub">${esc(t.players || 'Players TBD')}</div></div>
         <span class="state-tag">${esc(t.state)}</span>
       </div>`).join('');
   }
@@ -284,37 +222,56 @@
   }
 
   const teamName = id => (teams.find(t => t.id === id) || {}).name || 'Unknown team';
+  const isPlayed = m => Number.isInteger(m.scoreA) && Number.isInteger(m.scoreB);
 
   function renderMatches() {
     const el = $('match-list');
-    if (!matches.length) {
-      el.innerHTML = '<div class="empty"><strong>No scores yet</strong>Save the first match score above.</div>';
-      return;
-    }
-    el.innerHTML = matches.slice(0, 50).map(m => {
-      const aWin = m.scoreA > m.scoreB, bWin = m.scoreB > m.scoreA;
-      const d = new Date(m.ts);
-      return `
-      <div class="match-item">
-        <div class="match-line">
-          <span class="match-team ${aWin ? 'winner' : ''}">${esc(teamName(m.a))}</span>
-          <span class="match-score">${m.scoreA} – ${m.scoreB}</span>
-          <span class="match-team ${bWin ? 'winner' : ''}" style="text-align:right">${esc(teamName(m.b))}</span>
+    if (!matches.length) { el.innerHTML = '<div class="empty"><strong>No matches yet</strong>Schedule the first match above.</div>'; return; }
+    const sorted = [...matches].sort((x, y) => {
+      const dx = x.date || '9999', dy = y.date || '9999';
+      if (dx !== dy) return dy < dx ? -1 : 1;
+      return (x.time || '99') < (y.time || '99') ? -1 : 1;
+    });
+    let html = '', lastDay = null;
+    for (const m of sorted) {
+      const day = m.date || '';
+      if (day !== lastDay) { html += `<div class="day-header">${esc(dayLabel(day))}</div>`; lastDay = day; }
+      const played = isPlayed(m);
+      const aWin = played && m.scoreA > m.scoreB, bWin = played && m.scoreB > m.scoreA;
+      html += `<div class="m-card">
+        <div class="m-teams">
+          <span class="m-team ${aWin ? 'winner' : ''}">${esc(teamName(m.a))}</span>
+          ${played ? `<span class="m-final">${m.scoreA} – ${m.scoreB}</span>` : '<span class="m-final" style="opacity:.35">vs</span>'}
+          <span class="m-team right ${bWin ? 'winner' : ''}">${esc(teamName(m.b))}</span>
         </div>
-        <div class="match-meta">${d.toLocaleDateString('en-US', {month:'short', day:'numeric'})} · ${d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})}</div>
+        ${m.time ? `<div class="m-time">${esc(fmtTime(m.time))}</div>` : ''}
+        ${played ? '' : `<div class="m-entry">
+          <input type="number" min="0" max="99" inputmode="numeric" placeholder="0" id="sa-${esc(m.id)}" aria-label="Score ${esc(teamName(m.a))}">
+          <span class="dash">–</span>
+          <input type="number" min="0" max="99" inputmode="numeric" placeholder="0" id="sb-${esc(m.id)}" aria-label="Score ${esc(teamName(m.b))}">
+          <button data-score="${esc(m.id)}">Save score</button>
+        </div>`}
       </div>`;
-    }).join('');
+    }
+    el.innerHTML = html;
+    el.querySelectorAll('[data-score]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.score;
+        const sa = parseInt($('sa-' + id).value, 10), sb = parseInt($('sb-' + id).value, 10);
+        if (isNaN(sa) || isNaN(sb) || sa < 0 || sb < 0) return toast('Enter both scores', true);
+        btn.disabled = true;
+        try { await setScoreFn(id, sa, sb); toast('Score saved'); }
+        catch (e) { toast('Could not save — check connection', true); btn.disabled = false; }
+      });
+    });
   }
 
   function renderStandings() {
     const el = $('standings');
-    if (!teams.length) {
-      el.innerHTML = '<div class="empty"><strong>Nothing to rank yet</strong>Standings appear once teams and scores are in.</div>';
-      return;
-    }
+    if (!teams.length) { el.innerHTML = '<div class="empty"><strong>Nothing to rank yet</strong>Standings appear once teams and scores are in.</div>'; return; }
     const stats = {};
     teams.forEach(t => stats[t.id] = { name: t.name, state: t.state, w: 0, l: 0, pf: 0, pa: 0 });
-    matches.forEach(m => {
+    matches.filter(isPlayed).forEach(m => {
       const A = stats[m.a], B = stats[m.b];
       if (!A || !B) return;
       A.pf += m.scoreA; A.pa += m.scoreB;
@@ -322,111 +279,84 @@
       if (m.scoreA > m.scoreB) { A.w++; B.l++; }
       else if (m.scoreB > m.scoreA) { B.w++; A.l++; }
     });
-    const rows = Object.values(stats).sort((x, y) =>
-      (y.w - x.w) || ((y.pf - y.pa) - (x.pf - x.pa)) || (y.pf - x.pf));
-    el.innerHTML = `
-      <table>
-        <thead><tr><th>#</th><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">Diff</th></tr></thead>
-        <tbody>${rows.map((r, i) => `
-          <tr class="${i === 0 && (r.w > 0) ? 'leader' : ''}">
-            <td class="rank">${i + 1}</td>
-            <td><strong>${esc(r.name)}</strong> <span style="color:var(--muted);font-size:12px">${esc(r.state)}</span></td>
-            <td class="num">${r.w}</td>
-            <td class="num">${r.l}</td>
-            <td class="num">${r.pf - r.pa >= 0 ? '+' : ''}${r.pf - r.pa}</td>
-          </tr>`).join('')}
-        </tbody>
-      </table>`;
+    const rows = Object.values(stats).sort((x, y) => (y.w - x.w) || ((y.pf - y.pa) - (x.pf - x.pa)) || (y.pf - x.pf));
+    el.innerHTML = `<table>
+      <thead><tr><th>#</th><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">Diff</th></tr></thead>
+      <tbody>${rows.map((r, i) => `
+        <tr class="${i === 0 && r.w > 0 ? 'leader' : ''}">
+          <td class="rank">${i + 1}</td>
+          <td><strong>${esc(r.name)}</strong> <span style="color:var(--muted);font-size:12px">${esc(r.state)}</span></td>
+          <td class="num">${r.w}</td><td class="num">${r.l}</td>
+          <td class="num">${r.pf - r.pa >= 0 ? '+' : ''}${r.pf - r.pa}</td>
+        </tr>`).join('')}</tbody></table>`;
   }
 
   function renderAll() { renderTeams(); renderSelects(); renderMatches(); renderStandings(); }
 
-  /* ---------- Data layer: Firebase (live) or local demo ---------- */
   async function initFirebase() {
     const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-    const { getFirestore, collection, addDoc, onSnapshot, query, orderBy } =
+    const { getFirestore, collection, addDoc, updateDoc, doc, onSnapshot, query, orderBy } =
       await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-
     const app = initializeApp(FIREBASE_CONFIG);
     const db = getFirestore(app);
-
     onSnapshot(query(collection(db, 'teams'), orderBy('createdAt', 'asc')), snap => {
-      teams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderAll();
+      teams = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAll();
     }, () => setOffline());
-
-    onSnapshot(query(collection(db, 'matches'), orderBy('ts', 'desc')), snap => {
-      matches = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderAll();
+    onSnapshot(collection(db, 'matches'), snap => {
+      matches = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAll();
     }, () => setOffline());
-
     addTeamFn = t => addDoc(collection(db, 'teams'), { ...t, createdAt: Date.now() });
     addMatchFn = m => addDoc(collection(db, 'matches'), m);
+    setScoreFn = (id, sa, sb) => updateDoc(doc(db, 'matches', id), { scoreA: sa, scoreB: sb, playedAt: Date.now() });
   }
 
   function initLocalDemo() {
     $('setup-warn').classList.remove('hidden');
     setOffline('Demo mode');
     addTeamFn = async t => { teams.push({ id: 'tm_' + Date.now(), ...t }); renderAll(); };
-    addMatchFn = async m => { matches.unshift({ id: 'ma_' + Date.now(), ...m }); renderAll(); };
+    addMatchFn = async m => { matches.push({ id: 'ma_' + Date.now(), ...m }); renderAll(); };
+    setScoreFn = async (id, sa, sb) => { const m = matches.find(m => m.id === id); if (m) { m.scoreA = sa; m.scoreB = sb; } renderAll(); };
   }
 
   function setOffline(text) {
-    const p = $('live-pill');
-    p.classList.add('offline');
+    $('live-pill').classList.add('offline');
     $('live-text').textContent = text || 'Offline';
   }
 
-  /* ---------- Actions ---------- */
   $('add-team').addEventListener('click', async () => {
-    const name = $('t-name').value.trim();
-    const players = $('t-players').value.trim();
-    const state = $('t-state').value;
+    const name = $('t-name').value.trim(), players = $('t-players').value.trim(), state = $('t-state').value;
     if (!name) return toast('Team name is required', true);
-    if (teams.some(t => t.name.toLowerCase() === name.toLowerCase()))
-      return toast('That team name is already registered', true);
+    if (teams.some(t => t.name.toLowerCase() === name.toLowerCase())) return toast('That team name is already registered', true);
     $('add-team').disabled = true;
-    try {
-      await addTeamFn({ name, players, state });
-      $('t-name').value = ''; $('t-players').value = '';
-      toast(name + ' is in!');
-    } catch (e) { toast('Could not save — check connection', true); }
+    try { await addTeamFn({ name, players, state }); $('t-name').value = ''; $('t-players').value = ''; toast(name + ' is in!'); }
+    catch (e) { toast('Could not save — check connection', true); }
     $('add-team').disabled = false;
   });
 
   $('add-match').addEventListener('click', async () => {
-    const a = $('m-a').value, b = $('m-b').value;
-    const sa = parseInt($('s-a').value, 10), sb = parseInt($('s-b').value, 10);
+    const a = $('m-a').value, b = $('m-b').value, date = $('m-date').value, time = $('m-time').value;
     if (!a || !b) return toast('Pick both teams', true);
     if (a === b) return toast("A team can't play itself", true);
-    if (isNaN(sa) || isNaN(sb) || sa < 0 || sb < 0) return toast('Enter both scores', true);
+    if (!date) return toast('Pick a date', true);
     $('add-match').disabled = true;
-    try {
-      await addMatchFn({ a, b, scoreA: sa, scoreB: sb, ts: Date.now() });
-      $('s-a').value = ''; $('s-b').value = '';
-      toast('Score saved');
-    } catch (e) { toast('Could not save — check connection', true); }
+    try { await addMatchFn({ a, b, date, time: time || '', scoreA: null, scoreB: null, ts: Date.now() }); toast('Match scheduled'); }
+    catch (e) { toast('Could not save — check connection', true); }
     $('add-match').disabled = false;
   });
 
-  /* ---------- Tabs ---------- */
   document.querySelectorAll('.tab').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      ['teams', 'scores', 'standings'].forEach(t =>
-        $('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
+      ['teams', 'matches', 'standings'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
     });
   });
 
-  /* ---------- Init ---------- */
   $('t-state').innerHTML = STATES.map(s => `<option>${s}</option>`).join('');
+  $('m-date').value = todayStr();
   (async () => {
-    try {
-      if (configured) await initFirebase(); else initLocalDemo();
-    } catch (e) {
-      initLocalDemo();
-    }
+    try { if (configured) await initFirebase(); else initLocalDemo(); }
+    catch (e) { initLocalDemo(); }
     $('loading').classList.add('hidden');
     $('app').classList.remove('hidden');
     renderAll();
